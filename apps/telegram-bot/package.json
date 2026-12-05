@@ -1,0 +1,15 @@
+{
+  "name": "@taino/telegram-bot",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --experimental-strip-types src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/index.js"
+  },
+  "dependencies": { "@supabase/supabase-js": "2.120.0" },
+  "devDependencies": { "@types/node": "^24", "typescript": "^5.9.3" }
+}

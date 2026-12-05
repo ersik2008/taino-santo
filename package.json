@@ -1,0 +1,13 @@
+{
+  "name": "taino-santo",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix apps/web run dev",
+    "typecheck": "npm --prefix apps/web run typecheck && npm --prefix apps/telegram-bot run typecheck",
+    "build": "npm --prefix apps/web run build && npm --prefix apps/telegram-bot run build",
+    "test": "npm --prefix apps/web test && npm --prefix apps/telegram-bot test",
+    "test:acceptance": "npm --prefix apps/web run test:acceptance",
+    "dev:bot": "npm --prefix apps/telegram-bot run dev",
+    "check:env": "node scripts/check-env.mjs"
+  }
+}

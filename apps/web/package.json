@@ -1,0 +1,41 @@
+{
+  "name": "@taino/web",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/draw.test.ts tests/telegram.test.ts",
+    "test:acceptance": "tsx --env-file=.env.local --test --test-force-exit tests/acceptance.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/comfortaa": "^5.3.0",
+    "@fontsource-variable/golos-text": "^5.3.0",
+    "@js-temporal/polyfill": "^0.5.1",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^0.577.0",
+    "next": "16.5.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.34.5",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "pg": "^8.23.1",
+    "playwright": "^1.65.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
