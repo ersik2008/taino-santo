@@ -3,14 +3,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Archive, CalendarDays, Check, Circle, Clock3, Copy, Gift, Hourglass, ListChecks, Mail, QrCode, Send, Settings2, TreePine, UserRound, Users, Wallet, X
+  Archive, CalendarDays, Check, Circle, Clock3, Copy, Gift, Hourglass, ListChecks, Mail, Pencil, QrCode, Send, Settings2, TreePine, UserRound, Users, Wallet, X
 } from "lucide-react";
-import type { Group, Wishlist } from "@/model";
+import type { Group } from "@/model";
 import { api, Avatar, Button, errorCode, IconButton, Loading, Modal, Notice, PageHeader, Progress, Scene, Skeleton, useConfirmation, useLocale, useToast, useWords } from "@/components/ui";
 import { useTelegram } from "@/components/telegram-provider";
 import { miniAppInvite } from "@/telegram/links";
 import { Expand, ProfileFields, ScheduleForm, WishlistEditor } from "@/components/forms";
 import { SelectField } from "@/components/pickers";
+import { money, WishlistItems } from "@/components/wish-budget";
 import { dateLabel } from "@/components/words";
 import { ChatPanel } from "./chat";
 import { CapsulePanel, TreePanel } from "./extras";
@@ -165,6 +166,7 @@ export function ExchangeScreen({ id, initialGroup = null, sound, leave }: {
               <aside className="stack">
                 <section className="card stack"><GroupFacts group={group}/>
                   {group.details && <p className="subcard preserve">{group.details}</p>}
+                  <OwnWishlist group={group}/>
                   {!archived && <div className="stack">
                     <Button variant="secondary" onClick={() => setDialog("wishlist")}><ListChecks size={18}/>{t("editWishes")}</Button>
                     <Button variant="quiet" onClick={() => setDialog("profile")}><UserRound size={18}/>{t("editProfile")}</Button>
@@ -176,12 +178,13 @@ export function ExchangeScreen({ id, initialGroup = null, sound, leave }: {
                   {!archived && <DetailsEditor group={group} mutate={mutate} busy={busy}/>}
                   {group.phase === "handoff" && <Button variant="secondary" disabled={busy} onClick={() => void mutate("archive")}><Archive size={17}/>{t("archiveAction")}</Button>}
                 </section>}
+                <WishReview group={group}/>
               </aside>
             </div>
           </div>}
     {dialog === "wishlist" && <Modal title={t("wishlist")} close={() => setDialog(null)}>
-      <WishlistEditor value={group.self.wishes} busy={busy} save={async (wishes: Wishlist) => {
-        if (await mutate("wishes", { wishes })) setDialog(null);
+      <WishlistEditor key={group.currency} group={group} busy={busy} save={async wishes => {
+        if (await mutate("wishes", { wishes, currency: group.currency })) setDialog(null);
       }}/><Notice error={error}/>
     </Modal>}
     {dialog === "profile" && <Modal title={t("editProfile")} close={() => setDialog(null)}>
@@ -200,12 +203,35 @@ export function ExchangeScreen({ id, initialGroup = null, sound, leave }: {
 
 function GroupFacts({ group }: { group: Group }) {
   const t = useWords(), locale = useLocale();
-  const budget = new Intl.NumberFormat(locale, { style: "currency", currency: group.currency, maximumFractionDigits: 2 }).format(group.budget);
+  const budget = money(group.budget, group.currency, locale);
   return <dl className="facts">
     <div><dt><Wallet size={18}/>{t("budget")}</dt><dd>{budget}</dd></div>
     <div><dt><CalendarDays size={18}/>{t("drawDate")}</dt><dd>{dateLabel(group.drawAt,locale,group.zone)}</dd></div>
     <div><dt><Clock3 size={18}/>{t("handoffDate")}</dt><dd>{dateLabel(group.handoffAt,locale,group.zone)}</dd></div>
   </dl>;
+}
+
+function OwnWishlist({ group }: { group: Group }) {
+  const t = useWords();
+  const { items } = group.self.wishes;
+  if (!items.length) return null;
+  return <Expand label={<>{t("ownWishes")}{(["over_budget", "unconfirmed", "within_budget"] as const).map(status => {
+    const count = items.filter(item => (item.status ?? "unconfirmed") === status).length;
+    return count > 0 && <span className={`tag wish-status ${status}`} key={status}>{t(status)} · {count}</span>;
+  })}</>}>
+    <div className="stack"><WishlistItems items={items} group={group}/></div>
+  </Expand>;
+}
+
+function WishReview({ group }: { group: Group }) {
+  const t = useWords();
+  if (!group.organizer || !group.wishReview?.length) return null;
+  return <section className="card stack"><Expand label={t("wishReview")}>
+    <div className="stack">{group.wishReview.map(review => <section className="stack" key={review.member}>
+      <h3>{group.people.find(person => person.id === review.member)?.name}</h3>
+      <WishlistItems items={review.items} group={group}/>
+    </section>)}</div>
+  </Expand></section>;
 }
 
 function Lobby({ group, mutate, busy, openWishes, openProfile }: {
@@ -248,6 +274,7 @@ function Lobby({ group, mutate, busy, openWishes, openProfile }: {
         <section className="card stack">
           <GroupFacts group={group}/>
           {group.details && <p className="subcard preserve">{group.details}</p>}
+          <OwnWishlist group={group}/>
           <div className="group-profile-actions">
             <Button variant="secondary" onClick={openWishes}><ListChecks size={18}/>{t("editWishes")}</Button>
             <Button variant="secondary" onClick={openProfile}><UserRound size={18}/>{t("editProfile")}</Button>
@@ -262,6 +289,7 @@ function Lobby({ group, mutate, busy, openWishes, openProfile }: {
           <Exclusions group={group} mutate={mutate} busy={busy}/>
           <DetailsEditor group={group} mutate={mutate} busy={busy}/>
         </section>}
+        <WishReview group={group}/>
       </aside>
     </div>
     {confirmation.dialog}
@@ -289,24 +317,34 @@ function Exclusions({ group, mutate, busy }: { group: Group; mutate: Mutate; bus
   const t = useWords();
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
+  const [replaces, setReplaces] = useState<{ first: string; second: string }>();
   const participants = group.people.map(person => ({ value: person.id, label: person.name ?? t("unavailablePeer") }));
   const otherParticipants = participants.filter(person => person.value !== first);
+  const alreadyExcluded = group.exclusions?.some(([a, b]) => (a === first && b === second) || (a === second && b === first));
   const havePair = participants.some(person => person.value === first) && otherParticipants.some(person => person.value === second);
+  function reset() { setFirst(""); setSecond(""); setReplaces(undefined); }
   return <Expand id="exclusions" label={t("exclusions")}><div className="stack">
     <p className="muted">{t("exclusionsHint")}</p>
-    <form className="stack" onSubmit={event => {
-      event.preventDefault(); if (!busy && havePair) void mutate("exclusion",{ first, second, enabled:true });
+    <form className="stack" onSubmit={async event => {
+      event.preventDefault();
+      if (!busy && havePair && !alreadyExcluded && await mutate("exclusion", { first, second, enabled: true, replaces })) reset();
     }}>
       <SelectField label={t("firstPerson")} value={first} options={participants} change={next => {
         setFirst(next);
         if (next === second) setSecond("");
       }}/>
       <SelectField label={t("secondPerson")} value={second} options={otherParticipants} change={setSecond}/>
-      <Button type="submit" variant="secondary" disabled={busy || !havePair}>{t("addPair")}</Button>
+      <Button type="submit" variant="secondary" disabled={busy || !havePair || alreadyExcluded}>{t(replaces ? "save" : "addPair")}</Button>
+      {replaces && <Button variant="quiet" disabled={busy} onClick={reset}>{t("cancel")}</Button>}
     </form>
     {group.exclusions?.map(([a,b]) => <div className="subcard line" key={a+b}>
       <span>{group.people.find(person => person.id === a)?.name} · {group.people.find(person => person.id === b)?.name}</span>
-      <Button variant="quiet" className="icon" disabled={busy} aria-label={t("remove")} onClick={() => void mutate("exclusion",{first:a,second:b,enabled:false})}><X size={17}/></Button>
+      <div className="line">
+        <IconButton label={t("editPair")} disabled={busy} onClick={() => { setFirst(a); setSecond(b); setReplaces({ first: a, second: b }); }}><Pencil size={16}/></IconButton>
+        <IconButton label={t("remove")} disabled={busy} onClick={async () => {
+          if (await mutate("exclusion", { first: a, second: b, enabled: false }) && replaces?.first === a && replaces.second === b) reset();
+        }}><X size={17}/></IconButton>
+      </div>
     </div>)}
   </div></Expand>;
 }

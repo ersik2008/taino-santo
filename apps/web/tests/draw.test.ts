@@ -35,3 +35,25 @@ test("impossible groups, Hall violations and duplicate participants fail cleanly
   assert.equal(drawAssignments(["a", "a", "c"], []), null);
   assert.equal(drawAssignments(["a", "b"], []), null);
 });
+
+test("every four-person exclusion configuration agrees with exhaustive search", () => {
+  const people = ["a", "b", "c", "d"];
+  const edges = people.flatMap((first, index) => people.slice(index + 1).map(second => [first, second] as const));
+  for (let mask = 0; mask < 2 ** edges.length; mask++) {
+    const exclusions = edges.filter((_, index) => mask & (1 << index));
+    const allowed = (giver: string, recipient: string) => giver !== recipient && !exclusions.some(([a, b]) =>
+      (a === giver && b === recipient) || (b === giver && a === recipient));
+    function possible(giver: number, remaining: string[]): boolean {
+      if (giver === people.length) return true;
+      return remaining.some(recipient => allowed(people[giver], recipient) && possible(giver + 1, remaining.filter(value => value !== recipient)));
+    }
+    const result = drawAssignments(people, exclusions);
+    assert.equal(Boolean(result), possible(0, people), JSON.stringify(exclusions));
+    if (result) {
+      assert.equal(result.length, people.length);
+      assert.equal(new Set(result.map(pair => pair.giver)).size, people.length);
+      assert.equal(new Set(result.map(pair => pair.recipient)).size, people.length);
+      assert.ok(result.every(pair => allowed(pair.giver, pair.recipient)));
+    }
+  }
+});

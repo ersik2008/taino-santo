@@ -273,12 +273,17 @@ test("local acceptance through Next.js, Supabase Auth, PostgreSQL, Storage and t
       await danaPage.getByLabel("Название подарка").fill("Mint tea");
       await danaPage.getByLabel("Комментарий").fill("Loose leaf");
       await danaPage.getByLabel("Ссылка",{exact:true}).fill("https://example.com/tea");
+      await danaPage.getByLabel("Предполагаемая стоимость").fill("1200");
       await danaPage.getByLabel("Размеры").fill("M");
       await danaPage.getByLabel("Что точно не дарить").fill("Perfume");
       await danaPage.getByRole("button",{name:"Сохранить",exact:true}).click();
       await danaPage.getByRole("button",{name:"Я готов",exact:true}).click();
       await visible(organizerPage,"Готовы 1 из 3");
-      assert.equal((await state(dana,id)).self.wishes.items[0].title,"Mint tea");
+      const wishlistState = await state(dana,id);
+      assert.equal(wishlistState.self.wishes.items[0].title,"Mint tea");
+      assert.equal(wishlistState.self.wishes.items[0].status,"unconfirmed");
+      assert.equal(wishlistState.wishReview,null);
+      assert.equal((await state(organizer,id)).wishReview?.[0].items[0].estimatedPrice,1200);
       assert.equal((await state(dana,spare.id)).self.wishes.items.length,0);
       await failure(organizer,"draw",{group:id},"draw_early");
       await organizer.call("schedule",{group:id,...options(group.title,{capacity:4})});
@@ -340,7 +345,7 @@ test("local acceptance through Next.js, Supabase Auth, PostgreSQL, Storage and t
       await receiver.call("message",{group:id,direction:"get",nonce:randomUUID(),body:"When shall we meet?"});
       assert.equal((await chat(organizer,id,"give")).messages?.at(-1)?.body,"When shall we meet?");
       assert.equal((await chat(organizer,id,"get")).messages?.length,0);
-      await receiver.call("wishes",{group:id,wishes:{items:[],sizes:"XL",avoid:"Perfume"}});
+      await receiver.call("wishes",{group:id,currency:"KZT",wishes:{items:[],sizes:"XL",avoid:"Perfume"}});
       assert.equal((await chat(organizer,id,"give")).wishes?.sizes,"XL");
       assert.equal((await chat(organizer,id,"give")).wishesChanged,true);
       await organizerPage.getByRole("button",{name:"Отметить покупку"}).click();
