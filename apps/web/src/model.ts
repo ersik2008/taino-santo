@@ -21,7 +21,7 @@ export type Group = {
   people: Member[]; exclusions: [string,string][] | null; progress: { purchased: number; received: number; total: number } | null;
   give: Chat | null; get: Chat | null; tree: Tree | null;
 };
-export type Account = { signedIn: boolean; configured: boolean; linked: boolean; locale: Locale; displayName?: string; provider?: string };
+export type Account = { signedIn: boolean; configured: boolean; linked: boolean; locale: Locale; displayName?: string; provider?: string; privacyAccepted?: boolean };
 export type Invite = { title: string; code: string; id: string | null; status: "open" | "full" | "started" | "member" };
 export type ListedGroup = { id: string; title: string; archived: boolean };
 export type Schedule = { title: string; budget: number; currency: string; drawAt: string; handoffAt: string; zone: string; capacity: number };

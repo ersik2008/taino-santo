@@ -15,6 +15,8 @@ import { ProfileFields, ScheduleForm, suggestedProfile } from "@/components/form
 import { parseInvite, Scanner } from "@/components/scanner";
 import { ExchangeScreen } from "./exchange-screen";
 import { AccountSettings } from "./account";
+import { PrivacyCheck, PrivacyConsent, PrivacyLinks } from "@/components/privacy-choice";
+import { PRIVACY_VERSION } from "@/privacy";
 import { screenFor } from "./routes";
 
 const homeUrl = "/?groups=1";
@@ -244,6 +246,11 @@ function Application({ updateLocale, sound, toggleSound }: {
           </section>}
       </>}
     </main>
+    <footer className="site-footer"><PrivacyLinks/></footer>
+    {signedIn && account?.privacyAccepted === false && !accountOpen && <Modal title={t("privacyTitle")} close={() => setAccountOpen(true)}>
+      <PrivacyConsent submit={async()=>{await api("privacy_accept",{version:PRIVACY_VERSION});await refreshAccount();}}/>
+      <Button variant="quiet" onClick={()=>setAccountOpen(true)}>{t("privacyManage")}</Button>
+    </Modal>}
     {scannerOpen && <Modal title={t("scan")} close={() => setScannerOpen(false)}><Scanner choose={joinCode}/></Modal>}
     {loginOpen && <Modal title={t("login")} close={() => setLoginOpen(false)}>{login}</Modal>}
     {accountOpen && account?.signedIn && <Modal title={t("account")} close={() => setAccountOpen(false)}>
@@ -284,13 +291,24 @@ function SiteNavigation({ home, inExchange, signedIn, openAccount }: {
 
 function Login({ next, configured, failed }: { next: string; configured?: boolean; failed?: boolean }) {
   const t = useWords();
+  const [agreed,setAgreed] = useState(false),[busy,setBusy] = useState(false),[error,setError] = useState("");
+  async function login(provider: string) {
+    if (!agreed || busy) return;
+    setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/privacy/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agreed:true,version:PRIVACY_VERSION})});
+      if (!response.ok) throw Error("unavailable");
+      location.assign("/auth/"+provider+"?next="+encodeURIComponent(next));
+    } catch (error) {setError(errorCode(error));setBusy(false);}
+  }
   return <div className="stack login-panel">
     <span className="emblem"><UserRound size={22} aria-hidden="true"/></span>
     <p className="muted">{t("loginHint")}</p>
     <Notice error={failed ? "auth_failed" : configured === false ? "setup" : undefined}/>
     {configured && <div className="stack auth-links">
-      <a className="button secondary" href={"/auth/google?next=" + encodeURIComponent(next)}><b className="google-icon">G</b>{t("google")}</a>
-      <a className="button secondary" href={"/auth/telegram?next=" + encodeURIComponent(next)}><Send size={20}/>{t("telegram")}</a>
+      <PrivacyCheck checked={agreed} change={setAgreed}/><Notice error={error}/>
+      <Button variant="secondary" disabled={!agreed || busy} onClick={()=>void login("google")}><b className="google-icon">G</b>{t("google")}</Button>
+      <Button variant="secondary" disabled={!agreed || busy} onClick={()=>void login("telegram")}><Send size={20}/>{t("telegram")}</Button>
     </div>}
   </div>;
 }

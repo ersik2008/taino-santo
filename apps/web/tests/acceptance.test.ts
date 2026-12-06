@@ -63,6 +63,7 @@ async function actor(name: string) {
   assert.ifError(login.error);
   const cookies = Array.from(jar,([name,value]) => ({name,value}));
   const headers = {Cookie:cookies.map(({name,value}) => name + "=" + value).join("; ")};
+  await call("privacy_accept",{version:"2026-12-06"},headers);
   const data = createClient(supabase,publishable,{
     global:{headers:{Authorization:"Bearer " + login.data.session!.access_token}},
     auth:{ autoRefreshToken:false, persistSession:false }

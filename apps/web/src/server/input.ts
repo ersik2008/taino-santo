@@ -2,6 +2,7 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { z } from "zod";
 import { locales } from "@/model";
+import { PRIVACY_VERSION } from "@/privacy";
 
 const text = (length: number) => z.string().trim().max(length);
 const required = (length: number) => text(length).min(1);
@@ -25,6 +26,7 @@ const link = z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(1000)])
 export const actions = z.discriminatedUnion("action", [
   command("bootstrap", { group: group.optional(), lastGroup: group.optional(), home: z.boolean().default(false) }),
   command("account", {}), command("list", {}), command("invite", { code }),
+  command("privacy_accept", { version: z.literal(PRIVACY_VERSION) }), command("export_data", {}),
   command("join", { code, ...profile }), command("create", { ...schedule, ...profile, details }),
   command("state", withGroup), command("chat", { group, direction }),
   command("schedule", { group, ...schedule }), command("details", { group, details }),

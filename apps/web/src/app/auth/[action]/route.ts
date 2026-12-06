@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { originFor, privateHeaders, session, validOrigin } from "@/server/supabase";
 import { service } from "@/server/supabase";
 import { setTelegramSession } from "@/server/telegram-auth";
+import { PRIVACY_VERSION } from "@/privacy";
 
 type Route = { params: Promise<{ action: string }> };
 
@@ -22,6 +23,7 @@ export async function GET(request: Request, { params }: Route) {
     return response;
   };
   try {
+    if ((await cookies()).get("taino-privacy-consent")?.value !== PRIVACY_VERSION) return bounce(true);
     const auth = (await session()).auth;
     if (action === "callback") {
       const code = searchParams.get("code");
@@ -29,13 +31,17 @@ export async function GET(request: Request, { params }: Route) {
       const { error } = await auth.exchangeCodeForSession(code);
       if (!error) {
         const { data } = await auth.getUser();
+        let actor = data.user?.id;
         const identity = data.user?.identities?.find(item => ["custom:telegram","telegram"].includes(item.provider));
         const telegramId = Number(identity?.identity_data?.sub);
         if (Number.isSafeInteger(telegramId) && telegramId > 0) {
           const mapped = await service().rpc("taino_telegram_user",{telegram_user:telegramId});
           if (mapped.error) throw Error("unavailable");
-          if (mapped.data && mapped.data !== data.user?.id) await setTelegramSession(mapped.data);
+          if (mapped.data && mapped.data !== data.user?.id) { await setTelegramSession(mapped.data); actor = mapped.data; }
         }
+        if (!actor) throw Error("auth");
+        const consent = await service().rpc("taino_privacy",{actor,action:"accept",version:PRIVACY_VERSION});
+        if (consent.error) throw Error("unavailable");
       }
       return bounce(Boolean(error));
     }

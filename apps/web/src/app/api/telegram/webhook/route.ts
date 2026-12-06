@@ -2,6 +2,7 @@ import { botService } from "@/server/telegram-bot";
 import { privateHeaders } from "@/server/supabase";
 import { equal } from "@bot/worker";
 import { handleTelegramUpdate, type TelegramUpdate } from "@bot/commands";
+import { readJson, RequestError } from "@/server/http";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -11,13 +12,12 @@ export async function POST(request: Request) {
     return new Response(null,{status:403,headers:privateHeaders});
   }
   try {
-    const raw = await request.text();
-    if (raw.length > 65536) return new Response(null,{status:413,headers:privateHeaders});
-    const event = JSON.parse(raw) as TelegramUpdate;
+    const event = await readJson(request) as TelegramUpdate;
     if (!event || typeof event !== "object") return new Response(null,{status:400,headers:privateHeaders});
     await handleTelegramUpdate({...botService(),event});
     return new Response("ok",{headers:privateHeaders});
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestError) return new Response(null,{status:error.status,headers:privateHeaders});
     console.error("Telegram webhook processing failed");
     return new Response(null,{status:503,headers:privateHeaders});
   }

@@ -1,6 +1,7 @@
 
 import type { Metadata, Viewport } from "next";
 import "./styles.css";
+import "./privacy.css";
 import { SoundProvider } from "@/components/background-music";
 import { TelegramProvider } from "@/components/telegram-provider";
 

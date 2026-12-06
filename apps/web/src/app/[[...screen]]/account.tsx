@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, LogOut, Send, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, Download, LogOut, Send, ShieldCheck, Trash2 } from "lucide-react";
 import type { Account } from "@/model";
 import { api, AvatarImage, Button, errorCode, Notice, useConfirmation, useLocale, useWords } from "@/components/ui";
 import { useTelegram } from "@/components/telegram-provider";
+import { PRIVACY_VERSION } from "@/privacy";
+import { PrivacyConsent, PrivacyLinks } from "@/components/privacy-choice";
 
 export function AccountSettings({ account, update, signedOut }: {
   account: Account; update: () => Promise<void>; signedOut: () => void
@@ -43,6 +45,7 @@ export function AccountSettings({ account, update, signedOut }: {
     </div>
     <p className="account-session"><ShieldCheck size={18}/>{t("sessionSaved")}</p>
     <Notice error={error}/>
+    {account.privacyAccepted === false && <PrivacyConsent submit={async()=>{await api("privacy_accept",{version:PRIVACY_VERSION});await update();}}/>}
     <section className={"telegram-card" + (account.linked ? " connected" : "")}>
       <div className="telegram-card-heading"><span className="telegram-mark"><Send size={24}/></span>
         <div><h3>{t("accountTelegram")}</h3><p>{t("telegramBenefits")}</p></div>
@@ -61,7 +64,7 @@ export function AccountSettings({ account, update, signedOut }: {
           const allowed = await new Promise<boolean>(resolve => telegram.requestWriteAccess(resolve));
           if (!allowed) return;
           const response = await fetch("/api/telegram/session", { method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ initData: telegram.initData, notifications: true }) });
+            body: JSON.stringify({ initData: telegram.initData, privacyVersion: PRIVACY_VERSION, notifications: true }) });
           const data = await response.json();
           if (!response.ok) throw Error(data.error || "unavailable");
           await update();
@@ -73,16 +76,27 @@ export function AccountSettings({ account, update, signedOut }: {
     </section>
 
     <div className="account-footer">
+      <Button variant="secondary" disabled={busy} onClick={()=>void work(async()=>{
+        const data = await api("export_data");
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+        const link = document.createElement("a");link.href=url;link.download="secret-santa-data.json";link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+      })}><Download size={17}/>{t("exportData")}</Button>
       <Button variant="secondary" disabled={busy} onClick={() => void work(logout)}><LogOut size={17}/>{t("logout")}</Button>
       <Button className="account-delete" variant="danger" disabled={busy} onClick={() => confirmation.confirm({
         title: t("deleteAccount"), message: t("confirmDelete"), danger: true,
-        action: () => void work(async () => { await api("delete_account"); signedOut(); })
+        action: () => void work(async () => {
+          await api("delete_account");
+          try { localStorage.removeItem("taino-privacy-version"); localStorage.removeItem("taino-last-group"); } catch {}
+          signedOut();
+        })
       })}><Trash2 size={16}/>{t("deleteAccount")}</Button>
     </div>
       <p className="music-credit">{t("backgroundMusic")} · Jingle Bells (Calm)<br/>
         <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100188" target="_blank" rel="noreferrer">Kevin MacLeod (incompetech.com)</a>
         {" · "}<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>
       </p>
+    <PrivacyLinks/>
     {confirmation.dialog}
   </div>;
 }

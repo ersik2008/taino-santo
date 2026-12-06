@@ -5,6 +5,8 @@ import { type Input, scheduleInUtc } from "./input";
 import { authConfigured, service, session, currentUser } from "./supabase";
 import { validateUploads } from "./media";
 import type { User } from "@supabase/supabase-js";
+import { guard } from "./guard";
+import { cookies } from "next/headers";
 
 export type Database = ReturnType<typeof service>;
 
@@ -27,6 +29,12 @@ export async function exchange(input: Input, verifiedUser?: User) {
   }
   if (!actor && input.action !== "invite") throw new Error(authConfigured() ? "auth" : "setup");
   const db = service();
+  const reads = ["bootstrap","account","list","invite","state","chat","open_capsule"];
+  if (actor && !reads.includes(input.action)) {
+    const limits: Record<string,[number,number]> = {create:[3,3600],join:[12,60],upload:[24,3600],message:[30,60],export_data:[3,900],telegram_link:[5,900]};
+    const [max,seconds] = limits[input.action] ?? [60,60];
+    await guard(db,input.action,actor,max,seconds,actor,!["privacy_accept","export_data","delete_account","telegram_unlink","locale"].includes(input.action));
+  }
   const lobby = <T>(action: string, payload: object = input) => rpc<T>(db, "taino_lobby", { actor, action, input: payload });
   const extra = <T>(action: string, payload: object = input) => rpc<T>(db, "taino_extras", { actor, action, input: payload });
 
@@ -36,10 +44,14 @@ export async function exchange(input: Input, verifiedUser?: User) {
     provider: String(user?.app_metadata.provider || "")
   };
   const accountView = async (): Promise<Account> => ({
-    ...await extra<{ locale: Account["locale"]; linked: boolean }>("account"), ...identity
+    ...await rpc<Account>(db,"taino_privacy",{actor,action:"account"}), ...identity
   });
 
   switch (input.action) {
+    case "privacy_accept":
+      return rpc(db,"taino_privacy",{actor,action:"accept",version:input.version});
+    case "export_data":
+      return {...await rpc<object>(db,"taino_privacy",{actor,action:"export"}),profile:identity};
     case "bootstrap": {
       const data = await rpc<{account:Account;groups:ListedGroup[];group:Group | null}>(db,"taino_bootstrap",{
         actor,target_group:input.group ?? null,last_group:input.lastGroup ?? null,home:input.home
@@ -88,6 +100,7 @@ export async function exchange(input: Input, verifiedUser?: User) {
       const { error } = await db.auth.admin.deleteUser(actor!);
       if (error && error.status !== 404) throw new Error("delete_retry");
       await (await session()).auth.signOut({ scope: "local" });
+      (await cookies()).delete("taino-privacy-consent");
       return {};
     }
     case "open_capsule":

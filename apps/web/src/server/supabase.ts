@@ -3,6 +3,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { sameOrigin } from "./http";
 
 export function authConfigured() {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
@@ -14,7 +15,7 @@ export async function session() {
   if (!url || !key) throw new Error("setup");
   const jar = await cookies();
   const embedded = jar.get("taino-mini-app")?.value === "1" && process.env.APP_URL?.startsWith("https://");
-  const policy = embedded ? { sameSite: "none" as const, secure: true, partitioned: true } : {};
+  const policy = { secure: Boolean(process.env.APP_URL?.startsWith("https:")), ...(embedded ? { sameSite:"none" as const,partitioned:true } : {}) };
   return createServerClient(url, key, {
     cookies: {
       getAll: () => jar.getAll(),
@@ -49,8 +50,7 @@ export function originFor(request: Request) {
 }
 
 export function validOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  return !origin || origin === originFor(request);
+  return sameOrigin(request,originFor(request));
 }
 
 export const privateHeaders = { "Cache-Control": "private, no-store", "Vary": "Cookie" };

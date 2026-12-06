@@ -2,6 +2,14 @@
 import type { Locale } from "@/model";
 
 const copy = {
+  privacyTitle: ["Конфиденциальность","Құпиялылық","Privacy"],
+  processingTitle: ["Обработка данных","Деректерді өңдеу","Data processing"],
+  privacyIntro: ["Перед продолжением ознакомьтесь с тем, как мы обрабатываем данные. Уведомления Telegram подключаются отдельно, по вашему желанию.","Жалғастырмас бұрын деректерді қалай өңдейтінімізбен танысыңыз. Telegram хабарландырулары қалауыңыз бойынша бөлек қосылады.","Before continuing, review how we process your data. Telegram notifications are a separate, optional choice."],
+  privacyAgree: ["Я прочитал(а) политику и согласен(на) на обработку данных для работы сервиса.","Саясатты оқыдым және сервистің жұмысы үшін деректерді өңдеуге келісемін.","I have read the policy and consent to data processing for this service."],
+  privacyProviders: ["Данные обрабатываются через Supabase и Vercel за пределами Казахстана. При входе через Telegram участвует Telegram.","Деректер Қазақстаннан тыс жерде Supabase және Vercel арқылы өңделеді. Telegram арқылы кіргенде Telegram да қатысады.","Supabase and Vercel process data outside Kazakhstan. Telegram also processes data when you use Telegram sign-in."],
+  privacyContinue: ["Согласиться и продолжить","Келісіп, жалғастыру","Agree and continue"],
+  exportData: ["Скачать мои данные","Деректерімді жүктеп алу","Download my data"],
+  privacyManage: ["Управление аккаунтом и данными","Аккаунт пен деректерді басқару","Manage account and data"],
   appName: ["Тайный Санта","Құпия Санта","Secret Santa"],
   createHint: ["Задайте бюджет и даты, выберите аватар. Ссылку для друзей получите после создания.","Бюджет пен күндерді белгілеңіз, аватар таңдаңыз. Алмасуды құрған соң достарыңызға арналған сілтеме аласыз.","Set the budget and dates, then choose an avatar. You’ll get a link to share with friends."],
   createDone: ["Обмен создан!","Алмасу құрылды!","Exchange created!"],
@@ -250,7 +258,10 @@ const errors: Record<string, readonly [string,string,string]> = {
   upload_failed: ["Не удалось загрузить файл. Попробуйте снова.","Файл жүктелмеді. Қайталап көріңіз.","Upload failed. Try again."],
   telegram_setup: ["Бот уведомлений ещё не настроен.","Хабарландыру боты әлі бапталмаған.","The notification bot is not configured."],
   account_deleting: ["Удаление аккаунта начато. Его можно завершить в настройках.","Аккаунтты жою басталды. Оны баптауларда аяқтауға болады.","Account deletion has started. Finish it in settings."],
-  delete_retry: ["Удаление аккаунта не завершилось. Повторите действие.","Аккаунт жойылмады. Әрекетті қайталаңыз.","Account deletion did not finish. Try again."]
+  delete_retry: ["Удаление аккаунта не завершилось. Повторите действие.","Аккаунт жойылмады. Әрекетті қайталаңыз.","Account deletion did not finish. Try again."],
+  privacy_required: ["Ознакомьтесь с политикой и подтвердите согласие в аккаунте.","Саясатпен танысып, аккаунтта келісім беріңіз.","Review the policy and confirm your consent in your account."],
+  rate_limited: ["Слишком много запросов. Подождите немного и повторите.","Сұрау тым көп. Біраз күтіп, қайталаңыз.","Too many requests. Wait a moment and try again."],
+  body_too_large: ["Запрос слишком большой.","Сұрау көлемі тым үлкен.","The request is too large."]
 };
 
 const indexes = { ru: 0, kk: 1, en: 2 } as const;
