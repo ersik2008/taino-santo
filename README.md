@@ -1,7 +1,9 @@
 
 # Тайный Санта | Secret Santa
 
-[Открыть сайт](https://taino-santo.vercel.app) · [Открыть в Telegram](https://t.me/TainoSantoBot?startapp)
+**[🎅 Открыть сайт — taino-santo.vercel.app](https://taino-santo.vercel.app)**
+
+[Открыть Mini App в Telegram — @TainoSantoBot](https://t.me/TainoSantoBot?startapp)
 
 Мобильное приложение для тайного обмена подарками. Группа собирается по коду, ссылке или QR, проводит жеребьёвку и договаривается о вручении в двух личных чатах. Организатор может запустить общую ёлку с заданиями. Получателю можно оставить текстовую или голосовую капсулу до первого 1 декабря после дня вручения.
 
