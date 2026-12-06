@@ -6,7 +6,8 @@ import { privateHeaders, validOrigin } from "@/server/supabase";
 const known = new Set([
   "invalid_input","invalid_invite","account_deleting","auth","setup","not_found","already_started","full","forbidden","schedule",
   "capacity","draw_early","draw_wait","draw_changed","draw_impossible","sealed","archived","handoff_early","peer_unavailable",
-  "capsule_closed","capsule_exists","tree_exists","tree_incomplete","invalid_file","upload_failed","telegram_setup","delete_retry","unavailable"
+  "capsule_closed","capsule_exists","tree_exists","tree_incomplete","invalid_file","upload_failed","telegram_setup","delete_retry","unavailable",
+  "wish_currency_changed","exclusion_changed"
 ]);
 
 export async function POST(request: Request) {

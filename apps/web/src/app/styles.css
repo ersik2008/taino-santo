@@ -329,6 +329,11 @@ progress::-moz-progress-bar { border-radius: var(--radius-pill); background: lin
 .wish-item > div { min-width: 0; }
 .wish-gift { color: var(--blue-deep); }
 .wish-link { display: inline-flex; align-items: center; gap: .34rem; margin-top: .3rem; font-size: var(--size-label); }
+.wish-budget-details { display: grid; gap: .25rem; justify-items: start; overflow-wrap: anywhere; margin-block: .45rem; }
+.wish-status.within_budget { background: #e5f5ed; color: #185b42; }
+.wish-status.unconfirmed { background: #fff0d1; color: #684400; }
+.wish-status.over_budget { background: var(--red-wash); color: #921b3c; }
+.expand summary .wish-status { margin: .25rem .2rem 0; white-space: normal; }
 
 
 .envelope-card { max-width: 34rem; width: 100%; justify-self: center; overflow: hidden; padding: .55rem; }

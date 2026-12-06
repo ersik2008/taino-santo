@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/draw.test.ts tests/telegram.test.ts",
+    "test": "tsx --test tests/draw.test.ts tests/telegram.test.ts tests/wish-prices.test.ts",
     "test:acceptance": "tsx --env-file=.env.local --test --test-force-exit tests/acceptance.test.ts"
   },
   "dependencies": {

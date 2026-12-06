@@ -2,10 +2,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, ExternalLink, Gift, Heart, MessageCircle, PackageCheck, Send, Sparkles } from "lucide-react";
+import { Check, ChevronDown, Gift, Heart, MessageCircle, PackageCheck, Send, Sparkles } from "lucide-react";
 import type { Chat, Direction, Group } from "@/model";
 import { api, Avatar, Button, EmptyState, errorCode, Notice, Skeleton, TextLinks, useLocale, useWords } from "@/components/ui";
 import { Expand } from "@/components/forms";
+import { WishlistItems } from "@/components/wish-budget";
 import { dateLabel } from "@/components/words";
 import { CapsulePanel } from "./extras";
 import type { Mutate } from "./exchange-screen";
@@ -98,10 +99,7 @@ function Conversation({ group, direction, mutate, busy, sound }: { group: Group;
       <summary><span>{t("wishlist")}{(chat.wishesChanged || group.give?.wishesChanged) && <span className="tag">{t("wishChanged")}</span>}</span>
         <ChevronDown className="disclosure-arrow" size={17} aria-hidden="true"/></summary>
       <div className="expand-content stack">
-        {chat.wishes?.items.map((item,index) => <div className="subcard wish-item" key={index}><Gift className="wish-gift" size={17}/> <strong>{item.title}</strong>
-          {item.note && <p>{item.note}</p>}
-          {item.link && <a className="wish-link" href={item.link} target="_blank" rel="noreferrer">{t("link")}<ExternalLink size={14} aria-hidden="true"/></a>}
-        </div>)}
+        <WishlistItems items={chat.wishes?.items ?? []} group={group}/>
         {chat.wishes?.sizes && <p><strong>{t("sizes")}</strong> · {chat.wishes.sizes}</p>}
         {chat.wishes?.avoid && <p><strong>{t("avoid")}</strong> · {chat.wishes.avoid}</p>}
         {!chat.wishes?.items.length && !chat.wishes?.sizes && !chat.wishes?.avoid && <EmptyState icon={Gift} title={t("noWishes")}/>}

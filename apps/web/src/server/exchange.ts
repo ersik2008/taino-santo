@@ -4,6 +4,7 @@ import { drawAssignments, type Exclusion } from "./draw";
 import { type Input, scheduleInUtc } from "./input";
 import { authConfigured, service, session, currentUser } from "./supabase";
 import { validateUploads } from "./media";
+import { checkWishlistPrices, previewWishPrice } from "./wish-prices";
 import type { User } from "@supabase/supabase-js";
 
 export type Database = ReturnType<typeof service>;
@@ -59,6 +60,18 @@ export async function exchange(input: Input, verifiedUser?: User) {
       if (!pairs) throw new Error("draw_impossible");
       return lobby("draw_commit", { group: input.group, pairs });
     }
+    case "wish_price":
+    case "wishes": {
+      const { currency, archivedAt } = await lobby<Pick<Group, "currency" | "archivedAt">>("state");
+      if (archivedAt) throw new Error("archived");
+      if (input.action === "wish_price") return previewWishPrice(input.link, input.title, currency);
+      if (currency !== input.currency) throw new Error("wish_currency_changed");
+      const wishes = await checkWishlistPrices(input.wishes, currency);
+      return rpc(db, "taino_save_wishes", { actor, target_group: input.group, currency, wishes });
+    }
+    case "exclusion":
+      if (input.replaces) return rpc(db, "taino_replace_exclusion", { actor, input });
+      return lobby(input.action);
     case "upload": {
       const file = await extra<{ id: string }>("upload");
       const { data, error } = await db.storage.from("taino-private").createSignedUploadUrl(file.id, { upsert: false });

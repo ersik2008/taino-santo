@@ -3,11 +3,12 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CalendarDays, ChevronDown, Gift, Minus, Plus, Shuffle, UserRound, X } from "lucide-react";
-import { avatarId, avatars, type AvatarId, type Group, type Locale, type Schedule, type Wishlist } from "@/model";
-import { AvatarImage, Button, EmptyState, IconButton, useLocale, useWords } from "./ui";
+import { avatarId, avatars, type AvatarId, type Group, type Locale, type Schedule, type WishlistInput, type WishPricePreview } from "@/model";
+import { api, AvatarImage, Button, EmptyState, errorCode, IconButton, Notice, useLocale, useWords } from "./ui";
 import { localInputDate } from "./words";
 import { ScheduleDates } from "./schedule-dates";
 import { SelectField } from "./pickers";
+import { money } from "./wish-budget";
 
 const profileSuggestions: { avatar: AvatarId; names: Record<Locale, string> }[] = [
   { avatar: "nutcracker", names: { ru: "Щелкунчик", kk: "Жаңғақ шаққыш", en: "Nutcracker" } },
@@ -140,34 +141,83 @@ function CapacityField({ minimum, initial }: {minimum: number; initial: number})
   </div>;
 }
 
-export function WishlistEditor({ value, save, busy }: { value: Wishlist; save: (wishes: Wishlist) => void; busy: boolean }) {
-  const t = useWords();
+type WishDraft = { id: string; title: string; note: string; link: string; price: string };
+
+export function WishlistEditor({ group, save, busy }: { group: Group; save: (wishes: WishlistInput) => void; busy: boolean }) {
+  const t = useWords(), locale = useLocale();
+  const [checkingPrices, setCheckingPrices] = useState(0);
   const [draft, setDraft] = useState(() => ({
-    ...value, items: value.items.length ? value.items.map(item => ({ ...item, id: crypto.randomUUID() })) : []
+    ...group.self.wishes, items: group.self.wishes.items.map(({ title, note, link, estimatedPrice }) => ({
+      title, note, link, price: estimatedPrice == null ? "" : String(estimatedPrice), id: crypto.randomUUID()
+    }))
   }));
   return <form className="stack" onSubmit={event => {
-    event.preventDefault(); save({ ...draft, items: draft.items.map(({title,note,link}) => ({title,note,link})) });
+    event.preventDefault();
+    if (!busy && !checkingPrices) save({ ...draft, items: draft.items.map(({ title, note, link, price }) => ({ title, note, link, estimatedPrice: Number(price) })) });
   }}>
     <p className="muted">{t("wishesHint")}</p>
+    <p><strong>{t("budget")}</strong> · {money(group.budget, group.currency, locale)}</p>
     {!draft.items.length && <EmptyState icon={Gift} title={t("noWishes")}/>}
-    {draft.items.map(item => <div key={item.id} className="subcard stack wish-item">
-      <div className="field-remove"><label>{t("wishTitle")}
-        <input required maxLength={100} value={item.title} onChange={event => {
-          const title = event.target.value; setDraft(previous => ({ ...previous, items: previous.items.map(row => row.id === item.id ? { ...row, title } : row) }));
-        }}/></label><Button variant="quiet" className="icon" aria-label={t("remove")}
-          onClick={() => setDraft(previous => ({ ...previous, items: previous.items.filter(row => row.id !== item.id) }))}><X size={18}/></Button></div>
-      {(["note","link"] as const).map(key => <label key={key}>{t(key)}<input type={key === "link" ? "url" : "text"} maxLength={key === "link" ? 1000 : 300}
-        value={item[key]} onChange={event => {
-          const field = event.target.value; setDraft(previous => ({ ...previous, items: previous.items.map(row => row.id === item.id ? { ...row, [key]: field } : row) }));
-        }}/></label>)}
-    </div>)}
-    {draft.items.length < 20 && <Button variant="secondary" onClick={() => setDraft(previous => ({
-      ...previous, items: [...previous.items, { id: crypto.randomUUID(), title: "", note: "", link: "" }]
+    {draft.items.map(item => <WishlistRow key={item.id} item={item} group={group} busy={busy}
+      checkingChange={delta => setCheckingPrices(count => count + delta)}
+      change={fields => setDraft(previous => ({ ...previous, items: previous.items.map(row => row.id === item.id ? { ...row, ...fields } : row) }))}
+      remove={() => setDraft(previous => ({ ...previous, items: previous.items.filter(row => row.id !== item.id) }))}/>)}
+    {draft.items.length < 20 && <Button variant="secondary" disabled={busy} onClick={() => setDraft(previous => ({
+      ...previous, items: [...previous.items, { id: crypto.randomUUID(), title: "", note: "", link: "", price: "" }]
     }))}><Plus size={18}/>{t("addWish")}</Button>}
     {(["sizes","avoid"] as const).map(key => <label key={key}>{t(key)}<textarea rows={2} maxLength={key === "sizes" ? 250 : 500}
-      value={draft[key]} onChange={event => setDraft({ ...draft, [key]: event.target.value })}/></label>)}
-    <Button type="submit" pending={busy}>{t("save")}</Button>
+      disabled={busy} value={draft[key]} onChange={event => {
+        const value = event.target.value; setDraft(previous => ({ ...previous, [key]: value }));
+      }}/></label>)}
+    <Button type="submit" pending={busy} disabled={checkingPrices > 0}>{t("save")}</Button>
   </form>;
+}
+
+function WishlistRow({ item, group, busy, change, remove, checkingChange }: {
+  item: WishDraft; group: Group; busy: boolean; change: (fields: Partial<WishDraft>) => void; remove: () => void;
+  checkingChange: (delta: number) => void
+}) {
+  const t = useWords(), locale = useLocale();
+  const linkField = useRef<HTMLInputElement>(null);
+  const [checking, setChecking] = useState(false);
+  const [preview, setPreview] = useState<WishPricePreview | null>(null);
+  const [error, setError] = useState("");
+  const format = (amount: number) => money(amount, group.currency, locale);
+  const amount = Math.max(Number(item.price) || 0, preview?.matches ? preview.quote?.amount ?? 0 : 0);
+
+  async function checkLink() {
+    if (!linkField.current?.reportValidity()) return;
+    setChecking(true); checkingChange(1); setError(""); setPreview(null);
+    try {
+      const result = await api<WishPricePreview>("wish_price", { group: group.id, title: item.title, link: item.link });
+      setPreview(result);
+      if (result.matches && result.quote) change({
+        title: item.title.trim() || result.quote.title.slice(0, 100), price: item.price || String(result.quote.amount)
+      });
+    } catch (error) { setError(errorCode(error)); }
+    finally { setChecking(false); checkingChange(-1); }
+  }
+
+  function editProduct(fields: Partial<WishDraft>) {
+    setPreview(null); setError(""); change(fields);
+  }
+
+  return <div className="subcard stack wish-item">
+    <div className="field-remove"><label>{t("wishTitle")}
+      <input required maxLength={100} disabled={busy} readOnly={checking} value={item.title} onChange={event => editProduct({ title: event.target.value })}/>
+    </label><IconButton label={t("remove")} disabled={busy || checking} onClick={remove}><X size={18}/></IconButton></div>
+    <label>{t("note")}<input maxLength={300} disabled={busy} value={item.note} onChange={event => change({ note: event.target.value })}/></label>
+    <label>{t("link")}<input ref={linkField} type="url" maxLength={1000} disabled={busy} readOnly={checking} value={item.link}
+      onChange={event => editProduct({ link: event.target.value })}/></label>
+    {item.link && <Button variant="secondary" disabled={busy} pending={checking} onClick={() => void checkLink()}>{t("wishCheckLink")}</Button>}
+    <label>{t("wishPrice")} · {group.currency}<input type="number" inputMode="decimal" required min="0.01" max="9999999999.99" step="0.01"
+      disabled={busy} readOnly={checking} value={item.price} onChange={event => change({ price: event.target.value })}/></label>
+    {preview && <Notice>{preview.quote ? preview.matches
+      ? t("wishLinked", { amount: format(preview.quote.amount), title: preview.quote.title })
+      : t("wishLinkMismatch", { title: preview.quote.title }) : t("wishLinkUnavailable")}</Notice>}
+    {amount > group.budget && <Notice>{t("wishOverLimit", { amount: format(amount), budget: format(group.budget) })}</Notice>}
+    <Notice error={error}/>
+  </div>;
 }
 
 export function Expand({ label, children, id }: { label: ReactNode; children: ReactNode; id?: string }) {
