@@ -1,19 +1,103 @@
+<h1 align="center">Тайный Санта</h1>
 
-# Тайный Санта | Secret Santa
+<p align="center"><strong>Мобильное веб-приложение и Telegram Mini App для анонимного обмена подарками</strong></p>
 
-**[🎅 Открыть сайт — taino-santo.vercel.app](https://taino-santo.vercel.app)**
+<p align="center">
+  <a href="https://taino-santo.vercel.app"><strong>Открыть веб-приложение</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://t.me/TainoSantoBot?startapp"><strong>Открыть в Telegram</strong></a>
+</p>
 
-[Открыть Mini App в Telegram — @TainoSantoBot](https://t.me/TainoSantoBot?startapp)
+<p align="center">
+  <a href="https://nextjs.org/"><img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-243B5A?style=flat-square"></a>
+  <a href="https://nodejs.org/"><img alt="Node.js 22 и новее" src="https://img.shields.io/badge/Node.js-22%2B-243B5A?style=flat-square"></a>
+  <a href="https://supabase.com/"><img alt="Вход, база и хранилище на Supabase" src="https://img.shields.io/badge/Backend-Supabase-243B5A?style=flat-square"></a>
+</p>
 
-[Конфиденциальность](https://taino-santo.vercel.app/privacy) · [Обработка данных](https://taino-santo.vercel.app/data-processing) · [Проверка безопасности](./SECURITY.md)
+Приложение проводит друзей, коллег или однокурсников через весь обмен. Организатор собирает группу, задаёт бюджет и даты. Каждый участник получает одного адресата, может уточнить пожелания в личном чате и отмечает покупку и получение подарка. Для участия достаточно браузера или Telegram. Интерфейс доступен на русском, казахском и английском.
 
-Мобильное приложение для тайного обмена подарками. Группа собирается по коду, ссылке или QR, проводит жеребьёвку и договаривается о вручении в двух личных чатах. Организатор может запустить общую ёлку с заданиями. Получателю можно оставить текстовую или голосовую капсулу до первого 1 декабря после дня вручения.
+[Как участвовать](#как-участвовать) · [Вишлист и бюджет](#вишлист-и-бюджет) · [Конфиденциальность](#конфиденциальность) · [Локальный запуск](#локальный-запуск) · [Развёртывание](#развёртывание) · [Проверки](#проверки)
 
-[Документация проекта](./Документация%20проекта%20Тайный%20Санта.md) · [Исходное ТЗ](./ТЗ_Приложение_для_обмена_подарками_2.md) · [Утверждённый макет](./design/taino-santo-winter-ui.png)
+## Интерфейс
+
+<table>
+  <tr>
+    <th>Вход и приглашение</th>
+    <th>Лобби обмена</th>
+    <th>Вишлист и бюджет</th>
+  </tr>
+  <tr>
+    <td width="33%"><img src="design/screenshots/home.webp" alt="Главный экран с созданием обмена, вводом приглашения и сканированием QR"></td>
+    <td width="33%"><img src="design/screenshots/lobby.webp" alt="Лобби обмена со списком участников и отметками готовности"></td>
+    <td width="33%"><img src="design/screenshots/wishlist.webp" alt="Редактор вишлиста с предполагаемой стоимостью и предупреждением о превышении бюджета"></td>
+  </tr>
+</table>
+
+Скриншоты сделаны в работающем локальном приложении с демонстрационными данными. Публичная главная страница и ссылка на бота открываются. При проверке 6 декабря 2026 года публичный сайт возвращал 404 на маршрутах `/privacy` и `/data-processing`, которые уже есть в коде. Сценарий со входом на публичной версии отдельно не проверялся.
+
+## Как участвовать
+
+| Шаг | Что происходит |
+| --- | --- |
+| **1. Создайте группу** | Организатор входит через Google или Telegram, задаёт название, число мест, максимальную стоимость одного подарка, время жеребьёвки и дату вручения. По желанию добавляет место или инструкции для вручения. |
+| **2. Пригласите участников** | Отправьте ссылку, шестизначный код или QR-код. Каждый выбирает никнейм и аватар для этой группы. Один аккаунт может участвовать в нескольких обменах. |
+| **3. Заполните вишлист** | Добавьте пожелания, предполагаемую цену и при необходимости ссылку на товар, комментарий, размеры и то, чего стоит избегать. Когда всё готово, нажмите «Я готов». |
+| **4. Проведите жеребьёвку** | Организатор запускает её вручную после указанного времени, когда все места заняты и все участники отметили готовность. Результат каждый открывает в своём личном конверте. |
+| **5. Подготовьте и вручите подарок** | В одном личном чате можно уточнить детали у получателя, в другом — ответить своему анонимному Санте. Даритель отмечает покупку, получатель подтверждает вручение. |
+| **6. Завершите обмен** | Когда наступит дата вручения, организатор может отправить группу в архив. Имена внутри пары раскрываются по взаимному согласию после назначенного времени вручения. |
+
+В группе от **3 до 64 участников**. Организатор участвует в обмене наравне с остальными. До жеребьёвки он может менять состав и добавлять взаимные исключения между двумя участниками. Каждый дарит одному человеку и получает подарок от одного человека. Если запреты делают распределение невозможным, назначения не сохраняются, а организатор может изменить исключения и повторить попытку.
+
+### После жеребьёвки
+
+- **Общая ёлка.** Организатор добавляет задания и фотографии. За выполненные задания на ёлке появляются украшения. После выполнения всех заданий группа может открыть фотосюрприз в виде альбома или титров. Поддерживаются JPEG, PNG и WebP до 5 МиБ на файл.
+- **Капсула времени.** Даритель может оставить получателю текст или голосовую запись до 60 секунд. Она открывается в первое 1 декабря, которое следует за датой вручения в часовом поясе группы.
+- **Уведомления Telegram.** Бот сообщает о жеребьёвке, новых сообщениях, приближении вручения и открытии капсулы. Подключение уведомлений — отдельное действие в настройках аккаунта. После перехода к боту нажмите **Start**.
+
+## Вишлист и бюджет
+
+Бюджет устанавливается **на один подарок**. При создании группы по умолчанию выбраны тенге, также доступны доллары США. Приложение сравнивает суммы в валюте группы.
+
+1. **Ручной ввод.** Для каждого пожелания укажите предполагаемую стоимость. Например, при бюджете 5 000 ₸ желание за 12 000 ₸ получит предупреждение.
+2. **Цена по ссылке.** По прямой ссылке на поддерживаемую карточку Kaspi приложение может получить название и цену. При недоступной карточке или отсутствии цены можно заполнить поле вручную.
+3. **Поиск по названию.** Если подключён SerpApi, сервер ищет подходящие карточки Kaspi и сверяет цены нескольких предложений в тенге. Результат такого сравнения показывается как ценовой ориентир. [Документация SerpApi](https://serpapi.com/organic-results)
+
+| Статус | Что означает |
+| --- | --- |
+| **В пределах бюджета** | Доступные сведения о цене подтверждают, что желание укладывается в лимит группы. |
+| **Превышает бюджет** | Указанная цена, подходящая карточка товара или ценовой ориентир превышают лимит. Желание остаётся в списке с предупреждением. |
+| **Стоимость не подтверждена** | Данных для проверки мало, товар по ссылке отличается или введённая сумма заметно ниже найденной цены. Одной введённой суммы недостаточно для подтверждения. |
+
+Статусы видят владелец списка, организатор и назначенный даритель. Организатор видит название желания и сведения о цене. Комментарий, ссылка, размеры и нежелательные подарки доступны владельцу списка и назначенному дарителю. Если организатор меняет лимит, статусы пересчитываются по сохранённым сведениям.
+
+## Конфиденциальность
+
+| Кто | Что видит |
+| --- | --- |
+| **Участник** | Своего получателя и его вишлист после открытия конверта. Во входящем чате имя дарителя скрыто до взаимного согласия после даты вручения. |
+| **Организатор** | Состав, готовность участников, статусы цен и общие счётчики покупок и вручений. Чужие назначения и переписка закрыты. |
+| **Пользователь вне группы** | По приглашению может проверить название и доступность вступления. Внутренние данные группы доступны её участникам. |
+
+Сервер проверяет сессию и доступ к группе, ограничивает частоту изменений и хранит голосовые записи и фотографии в закрытом хранилище. В аккаунте предусмотрены выгрузка данных в JSON, управление уведомлениями и удаление аккаунта. Перед публикацией страниц политики укажите реальные сведения об операторе. Условия хранения и обработки персональных данных описаны в [отчёте о безопасности](./SECURITY.md).
+
+## Устройство проекта
+
+| Папка | Назначение |
+| --- | --- |
+| [`apps/web`](./apps/web) | Веб-интерфейс на Next.js и React, Telegram Mini App, серверные маршруты, проверка цен и расчёт жеребьёвки |
+| [`apps/telegram-bot`](./apps/telegram-bot) | Команды Telegram, уведомления, режим локального опроса и отдельный сервис при размещении вне Vercel |
+| [`supabase/migrations`](./supabase/migrations) | Схема PostgreSQL, разграничение доступа, транзакции, очередь уведомлений и плановые задачи |
+| [`supabase/tests`](./supabase/tests) | Проверки поведения на уровне базы |
+| [`scripts`](./scripts) | Проверка настроек окружения и Telegram, настройка вебхука и упаковка сайта для Vercel |
+| [`design`](./design) | Макет и скриншоты приложения |
+
+Веб-версия и Mini App используют один интерфейс и одну базу данных. Supabase обеспечивает вход, базу PostgreSQL 17 и закрытое хранилище файлов. Жеребьёвка рассчитывается на сервере и повторно проверяется транзакцией базы перед сохранением. Уведомления обрабатываются через очередь, которая повторяет попытки при временных сбоях.
 
 ## Локальный запуск
 
-Понадобятся Node.js 22 или новее, npm и Docker с Linux-контейнерами. Выполняйте команды из корня проекта.
+Понадобятся **Node.js 22 или новее**, **npm**, **Git** и **Docker с Linux-контейнерами**. Docker поднимает локальную базу, вход и хранилище. Команды выполняются из корня репозитория, где лежит этот README.
+
+### 1. Установите зависимости и поднимите Supabase
 
 ```sh
 npm --prefix apps/web ci
@@ -22,137 +106,110 @@ npx supabase start
 npx supabase status
 ```
 
-Скопируйте `apps/web/.env.example` в `apps/web/.env.local`. Для сайта укажите `APP_URL=http://localhost:3000`. Возьмите из вывода Supabase адрес API, publishable key и secret или service_role key. Приёмка с подставным Telegram-транспортом использует любое допустимое имя бота, например `TainoSantoLocalBot`.
+Команда `supabase status` выведет параметры локального проекта. По умолчанию API доступен на порту **54321**, PostgreSQL — **54322**, а админ-панель Supabase Studio — **54323**.
+
+### 2. Заполните настройки сайта
+
+Создайте `apps/web/.env.local` по [шаблону сайта](./apps/web/.env.example). Для локальной разработки замените адрес Supabase из шаблона на локальный. Секретные значения храните только в файлах окружения или в настройках хостинга.
+
+| Переменная | Что указать |
+| --- | --- |
+| `APP_URL` | `http://localhost:3000` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Локальный адрес API из `supabase status`, обычно `http://127.0.0.1:54321` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Публичный ключ локального Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Серверный secret key или ключ `service_role` локального Supabase |
+| `TELEGRAM_BOT_USERNAME` | Имя бота без `@`. Для локальной приёмки с тестовым транспортом можно указать `TainoSantoLocalBot`. |
+| `WISH_PRICE_SERPAPI_KEY` | Необязательный серверный ключ для поиска по названию. Карточки Kaspi проверяются и без ключа. |
+
+### 3. Запустите сайт
 
 ```sh
 npm run dev
 ```
 
-Откройте [локальный сайт](http://localhost:3000). Для изменений схемы в уже поднятом Supabase выполните `npx supabase migration up`. Если менялась конфигурация Auth, перезапустите локальный проект через `npx supabase stop` и `npx supabase start`. Локальный Supabase включает email-провайдер для временных аккаунтов тестов. Интерфейс предлагает Google и Telegram.
+Откройте [http://localhost:3000](http://localhost:3000). Для входа из интерфейса нужен настроенный Google или Telegram. Локальная сквозная приёмка создаёт временные аккаунты через email-провайдер Supabase. После добавления миграций в уже работающий локальный Supabase выполните `npx supabase migration up --local`.
 
-Бота можно запустить отдельно. Для локальной работы задайте `TELEGRAM_POLLING=true`: сервис получает команды через Telegram getUpdates и независимо проверяет очередь уведомлений каждые 5 секунд. После временного сбоя соединения обработка возобновляется автоматически. Этот режим работает, пока запущен процесс бота. Для Render с публичным вебхуком задайте `TELEGRAM_POLLING=false`. Скопируйте `apps/telegram-bot/.env.example` в `apps/telegram-bot/.env`, задайте значения и выполните команду ниже. Проверка здоровья доступна по `GET /healthz`. Прямой вызов обработчика задач требует заголовок `Authorization: Bearer <TELEGRAM_QUEUE_SECRET>`.
+### 4. При необходимости запустите отдельного бота
+
+Создайте `apps/telegram-bot/.env` по [шаблону бота](./apps/telegram-bot/.env.example). Для локального приёма команд используйте отдельного тестового бота без зарегистрированного вебхука и установите `TELEGRAM_POLLING=true`.
 
 ```sh
-npm --prefix apps/telegram-bot run dev
+npm run dev:bot
 ```
 
-## Переменные окружения
+`npm run check:env -- web` и `npm run check:env -- bot` проверяют набор переменных для полной конфигурации соответствующего сервиса. Проверка сайта ожидает также Telegram-токен и секреты, даже если локально нужен только веб-интерфейс.
 
-Сайт читает `apps/web/.env.local`, бот — `apps/telegram-bot/.env`. Шаблоны лежат рядом в `.env.example`. Корневой `.env` для этих команд не требуется. В хостинге задайте переменные отдельно для каждого сервиса.
+## Развёртывание
 
-Выполните `npm run check:env` для проверки обоих сервисов или `npm run check:env -- web` / `npm run check:env -- bot` для одного. Команда выводит имена проблемных переменных. Для запуска бота из корня используйте `npm run dev:bot`.
+Публичное развёртывание требует доступа к проектам **Supabase**, **Vercel** и настройкам бота. Для релиза с проверкой бюджета примените миграции до публикации новой версии сайта. Миграция бюджетов и редактирования исключений называется [`202612060002_wishlist_budget.sql`](./supabase/migrations/202612060002_wishlist_budget.sql).
 
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — публичный ключ. `SUPABASE_SERVICE_ROLE_KEY`, токен бота и два секрета доступны только серверу. Вход Telegram использует OIDC Client Secret в Supabase Auth, а `TELEGRAM_BOT_TOKEN` используется обработчиком команд бота. Настоящие env-файлы исключены из Git.
+### 1. Настройте Supabase
+
+1. Войдите через `npx supabase login` и привяжите репозиторий к нужному проекту через `npx supabase link --project-ref <project-ref>`. Проверьте ожидаемые миграции через `npx supabase db push --dry-run`, затем примените их командой `npx supabase db push`.
+2. В разделе **Auth → URL Configuration** установите **Site URL** на публичный HTTPS-адрес сайта. В **Redirect URLs** добавьте `https://<домен>/auth/callback`.
+3. Для **Google** создайте OAuth-клиент типа **Web application**. В настройках клиента укажите URL возврата, показанный Supabase. Включите Google в Supabase и задайте Client ID и Client Secret.
+4. Для **Telegram** настройте OpenID Connect Login в BotFather с URL возврата Supabase. В Supabase включите провайдер `custom:telegram` с issuer `https://oauth.telegram.org`, полями Client ID и Client Secret, scope `openid profile` и `email_optional=true`. Вход из встроенного Mini App дополнительно использует серверную проверку данных Telegram.
+5. Миграции создают закрытое хранилище `taino-private` и задачу `taino-telegram-queue`. Для работы доставки настройте адрес и секрет в Vault, как описано ниже.
+
+[Миграции Supabase](https://supabase.com/docs/guides/deployment/database-migrations) · [Вход через Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Пример Telegram OIDC](https://supabase.com/docs/guides/self-hosting/self-hosted-custom-oauth-providers#example-telegram)
+
+### 2. Настройте Vercel
+
+Для проекта, подключённого к Git, выберите **Root Directory** `apps/web` и включите доступ к исходникам вне этой папки. Сайт использует код из `apps/telegram-bot`. Установите **Install Command** `npm ci && npm --prefix ../telegram-bot ci` и **Build Command** `npm run build`. Регион `icn1` указан в [`apps/web/vercel.json`](./apps/web/vercel.json). [Документация Vercel о монорепозиториях](https://vercel.com/docs/monorepos)
+
+Задайте `APP_URL`, URL и ключи публичного проекта Supabase, `TELEGRAM_BOT_USERNAME`, `PRIVACY_OPERATOR_NAME` и `PRIVACY_CONTACT_EMAIL`. При необходимости включите поиск по названию через `WISH_PRICE_SERPAPI_KEY`. Если Vercel принимает вебхук и обрабатывает очередь Telegram, добавьте также `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` и `TELEGRAM_QUEUE_SECRET`. Все поля перечислены в [шаблоне сайта](./apps/web/.env.example).
+
+<details>
+<summary>Развёртывание из архива</summary>
+
+Из корня проекта выполните `python scripts/package-vercel.py`. Скрипт создаст `.vercel/taino-santo.zip` с исходниками сайта и нужными модулями бота. Загрузите архив в Vercel Drop. Переменные окружения задаются в Vercel и не входят в архив.
+
+</details>
+
+### 3. Подключите Telegram и планировщик
+
+В BotFather установите `https://<домен>/mini` как **Main Mini App** и адрес кнопки меню. Для приглашений используется ссылка вида `https://t.me/<бот>?startapp=invite_<код>`. Команды бота включают `/app`, `/create`, `/join 123456`, `/groups`, `/status`, `/wishlist`, `/notifications`, `/language` и `/help`.
+
+Выберите, где будут работать команды бота и очередь. Зарегистрируйте указанный вебхук через Bot API с `allowed_updates=["message","callback_query"]`. `secret_token` должен совпадать с `TELEGRAM_WEBHOOK_SECRET` выбранного сервиса.
+
+| Режим | Вебхук Telegram | Значение `taino_telegram_url` в Supabase Vault |
+| --- | --- | --- |
+| **Всё на Vercel** | `https://<домен-сайта>/api/telegram/webhook` | `https://<домен-сайта>/api/telegram` |
+| **Отдельный бот на Render** | `https://<сервис>.onrender.com/webhook` | `https://<сервис>.onrender.com` |
+
+В Vault также задайте `taino_telegram_queue_secret` со значением `TELEGRAM_QUEUE_SECRET` выбранного сервиса. Задача Supabase Cron каждую минуту вызывает его маршрут `/jobs`. Отключите локальный опрос перед регистрацией публичного вебхука. [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook) · [Supabase Cron](https://supabase.com/docs/guides/cron)
+
+<details>
+<summary>Параметры отдельного сервиса на Render</summary>
+
+Создайте **Web Service** с **Root Directory** `apps/telegram-bot`. Команда сборки — `npm ci --include=dev && npm run build`, команда запуска — `npm start`, проверка здоровья — `/healthz`. Задайте переменные по [шаблону бота](./apps/telegram-bot/.env.example) и установите `TELEGRAM_POLLING=false`. Для `APP_URL` укажите адрес сайта, чтобы кнопки бота открывали веб-приложение.
+
+</details>
+
+### 4. Проверьте публичный релиз
+
+- Проверьте главную страницу, вход через настроенные провайдеры, маршруты `/privacy` и `/data-processing`, а также повторное открытие Mini App.
+- Соберите пробную группу из трёх аккаунтов. Проверьте приглашение, превышение бюджета, невозможную жеребьёвку с исключением и успешную жеребьёвку после его снятия.
+- Откройте личные конверты и проверьте видимость чатов, получение уведомлений и подтверждение вручения.
+- На тестовом развёртывании можно выполнить `node scripts/check-telegram.mjs https://<домен>` после настройки переменных окружения. Скрипт создаёт временный аккаунт, проверяет вход и удаляет тестовый аккаунт.
 
 ## Проверки
 
-Безопасность и обработка данных: `npx supabase db query --file supabase/tests/security_privacy.sql`. Проверяются согласие, квоты, экспорт без чужих сообщений и пар, удаление собственных фотографий из общей ёлки и обезличивание профиля. Все записи откатываются. На публичном стенде `node scripts/check-telegram.mjs https://taino-santo.vercel.app` также проверяет страницы политики, отказ во входе без согласия, защиту от cross-site запросов, лимит тела, экспорт и сохранение отключённых уведомлений после повторного входа.
-
-В настройках хостинга укажите реальные `PRIVACY_OPERATOR_NAME` и `PRIVACY_CONTACT_EMAIL` для страницы политики. Согласие запрашивается отдельно от уведомлений Telegram. В аккаунте доступны выгрузка JSON и удаление без повторного принятия политики. Текущая зарубежная инфраструктура требует отдельного решения вопроса локализации персональных данных для работы в Казахстане; подробности и границы проверки описаны в `SECURITY.md`.
-
-Пары вычисляются на сервере. API определяет участника по проверенной сессии, а функции базы возвращают только его получателя и анонимный входящий чат. Организатор получает только общие счётчики покупок и вручений. Прямой доступ пользовательских токенов к таблицам пар и служебным RPC закрыт. Раскрытие имени Санты возможно после даты вручения при согласии обеих сторон; капсула соблюдает те же правила.
-
-Проверка анонимности: `npx supabase db query --file supabase/tests/anonymity.sql`. Она проверяет шесть участников, организатора, постороннего пользователя, подмену участника и группы, закрытые конверты, права RPC и взаимное раскрытие. Тестовые записи откатываются в одной транзакции.
-
 | Команда | Что проверяет |
 | --- | --- |
-| `npm run typecheck` | Строгую типизацию сайта, бота и тестов |
-| `npm run build` | Production-сборку Next.js и сборку бота |
-| `npm test` | Жеребьёвку, повторы и параллельные вызовы очереди Telegram, отменённые задачи, сбои сети и очистки файлов |
-| `npm run test:acceptance` | Сквозной прогон с Next.js, локальными PostgreSQL, Supabase Auth и Storage, несколькими аккаунтами и браузерными контекстами |
+| `npm test` | Жеребьёвку, цены и обработку ошибок, проверку запросов и файлов, Telegram-вход, команды бота и очередь уведомлений |
+| `npm run typecheck` | Типы сайта, бота и тестов |
+| `npm run build` | Production-сборки сайта и бота |
+| `npm run test:acceptance` | Сценарии в браузере с несколькими аккаунтами и локальными Supabase Auth, PostgreSQL и Storage |
 
-Транзакционная проверка событий и очереди БД: `npx supabase db query --file supabase/tests/notifications.sql` на локальном Supabase. Она проверяет создание задач жеребьёвки, сообщений, вручения и капсул, дедупликацию, повторные попытки, восстановление временной блокировки и отмену просроченных задач. Все тестовые изменения откатываются. Для проверки Telegram после входа откройте аккаунт → подключение Telegram и нажмите **Start** в боте. Вход через Telegram сам по себе не включает уведомления.
+Для сквозной приёмки оставьте локальный сайт и Supabase запущенными. По умолчанию тесты используют установленный Chrome. Для Playwright Chromium выполните `npm --prefix apps/web exec -- playwright install chromium` и добавьте `TEST_BROWSER=chromium` в `apps/web/.env.local`. В `TEST_DATABASE_URL` можно указать другой локальный адрес базы, а в `TEST_CAPTURE_DIR` — папку для снимков. Приёмка работает с loopback-адресами и временными тестовыми аккаунтами.
 
-Для приёмки оставьте сайт и Supabase запущенными, установите Chrome и задайте `TELEGRAM_BOT_USERNAME` в локальном окружении сайта. Вместо Chrome можно использовать установленный Playwright Chromium. Выполните `npm --prefix apps/web exec -- playwright install chromium`, затем добавьте `TEST_BROWSER=chromium` в `apps/web/.env.local`. Локальный адрес PostgreSQL по умолчанию использует порт 54322. При необходимости укажите `TEST_DATABASE_URL`. Тест принимает только loopback-адреса. Он создаёт временные аккаунты и группы, а для проверки доступа сдвигает даты тестовых записей в базе. Подставной транспорт Telegram принимает вызовы от настоящего обработчика бота.
+SQL-проверки запускаются на локальной базе. Для выполнения файлов нужен клиент `psql`. Каждый сценарий откатывает свои записи.
 
-Чтобы сохранить снимки проверенных мобильных экранов, задайте `TEST_CAPTURE_DIR` с путём к папке для снимков.
+```sh
+psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres' -v ON_ERROR_STOP=1 -f supabase/tests/wishlist_budget.sql -f supabase/tests/anonymity.sql -f supabase/tests/notifications.sql -f supabase/tests/security_privacy.sql
+```
 
-## Публичный стенд
+## Материалы проекта
 
-### Telegram Mini App и бот
-
-Mini App использует адрес `/mini`, проверяет подпись `initData` на сервере и сохраняет обычную сессию Supabase в HttpOnly cookies. В нём доступны создание группы, приглашения, профиль, вишлист, жеребьёвка, оба анонимных чата, статусы подарков, ёлка и капсулы. Ссылка `https://t.me/<бот>?startapp=invite_<код>` открывает приглашение внутри Telegram. Текущий аккаунт Telegram связывается с существующим входом OIDC или уже подключённым чатом.
-
-Вход и начальные данные аккаунта и групп приходят одним ответом. Провайдер Telegram размещён в корневом layout и сохраняется при переходах по экранам. Для Telegram Web используются `Secure; HttpOnly; SameSite=None; Partitioned` cookies, чтобы сессия сохранялась внутри iframe при блокировке сторонних cookies. Запрос входа ограничен 12 секундами, а загрузка SDK — 15 секундами с возможностью повторить попытку. `apps/web/vercel.json` задаёт регион `icn1` рядом с Supabase в Сеуле.
-
-Проверка публичного входа: `node scripts/check-telegram.mjs https://taino-santo.vercel.app`. Она создаёт временный аккаунт, проверяет подпись, приглашение, cookies и повторный вход, затем удаляет аккаунт. Для загрузки через Chrome без Git-интеграции подготовьте архив командой `python scripts/package-vercel.py` и выберите `.vercel/taino-santo.zip` в Vercel Drop → Deploy to an existing project. Архив содержит исходный код и статические ресурсы; env-файлы в него не включаются.
-
-Команды бота: `/app`, `/create`, `/join 123456`, `/groups`, `/status`, `/wishlist`, `/notifications`, `/language`, `/help`. В `/status` можно отметить готовность и подтвердить покупку или получение подарка. Кнопки проверяют членство и допустимость действия на сервере. Бот не показывает чужие пары и тексты анонимных сообщений.
-
-Для размещения всего приложения на Vercel задайте также `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_QUEUE_SECRET` в среде `apps/web`. Зарегистрируйте webhook `https://<домен>/api/telegram/webhook` с `allowed_updates=["message","callback_query"]`, установите кнопку меню на `https://<домен>/mini`. В Vault запишите `taino_telegram_url=https://<домен>/api/telegram` и `taino_telegram_queue_secret`. Существующий Supabase Cron вызывает `/jobs` каждую минуту. Постоянный процесс и Render при таком размещении не требуются. Локальный `TELEGRAM_POLLING` выключается перед включением публичного webhook.
-
-В BotFather → Bot Settings → Configure Mini App задайте тот же HTTPS-адрес `/mini` как Main Mini App, чтобы работали ссылки `startapp` и кнопка запуска в профиле. При проверке убедитесь, что после закрытия и повторного открытия сохраняется аккаунт, а приглашение открывает нужную группу. Telegram-вход проверяется тестами подписи, срока действия и подмены данных; команды — тестами прав, подтверждений и повторных нажатий.
-
-### Supabase
-
-1. Создайте проект Supabase. Подключите к нему эту папку командами `npx supabase login`, `npx supabase link --project-ref <ref>` и примените миграции через `npx supabase db push`.
-2. В Auth → URL Configuration задайте **Site URL** с HTTPS-адресом сайта на Vercel и добавьте **Redirect URL** `https://<домен-сайта>/auth/callback`. Проверьте настройки регистрации новых пользователей.
-3. В Google Cloud создайте OAuth client типа **Web application** и зарегистрируйте показанный в Supabase URL возврата `https://<ref>.supabase.co/auth/v1/callback`. Включите встроенный Google-провайдер в Supabase, укажите Client ID и Client Secret. Используются стандартные данные входа OpenID, профиль и email. Если OAuth-приложение в режиме Testing, проверьте доступ обычными аккаунтами и настройте аудиторию.
-4. Создайте бота через **BotFather**. В mini app BotFather откройте **Login Widget**, переключитесь на OpenID Connect Login при необходимости и добавьте тот же URL возврата Supabase. В Supabase Auth создайте Custom OIDC provider `custom:telegram` с issuer `https://oauth.telegram.org`, Client ID и Client Secret из Login Widget, scope `openid profile` и `email_optional=true`. Для самостоятельно развёрнутого Supabase нужен Auth версии 2.196.0 или новее.
-5. Оставьте в настройках Data API стандартные публичные схемы. Миграции создают служебную схему `private`, ограничивают вызовы RPC серверным ключом и настраивают приватный `taino-private`. Cron создаётся миграцией и использует Vault для авторизации запросов к Render.
-
-[Google в Supabase Auth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Настройка Telegram OIDC](https://supabase.com/docs/guides/self-hosting/self-hosted-custom-oauth-providers#example-telegram) · [Аудитория Google OAuth](https://support.google.com/cloud/answer/15549945)
-
-### Vercel
-
-Создайте проект Next.js с **Root Directory** `apps/web`. Используйте `npm ci` для установки и `npm run build` для сборки. Переменные среды сайта:
-
-| Переменная | Значение |
-| --- | --- |
-| `APP_URL` | Канонический HTTPS-адрес сайта, совпадающий с Supabase Auth Site URL |
-| `NEXT_PUBLIC_SUPABASE_URL` | URL API проекта Supabase |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key проекта |
-| `SUPABASE_SERVICE_ROLE_KEY` | Серверный secret key или service_role JWT |
-| `TELEGRAM_BOT_USERNAME` | Имя бота в Telegram без `@` |
-| `WISH_PRICE_SERPAPI_KEY` | Необязательный серверный ключ для поиска товаров по названию в каталоге Kaspi. Прямые карточки Kaspi проверяются без ключа. |
-
-Сервер проверяет стоимость в валюте группы. Для расчёта ценового ориентира в тенге поиск отправляет название товара в SerpApi и сверяет цены по нескольким подходящим карточкам Kaspi. Если подтверждения нет, желание сохраняется со статусом «Стоимость не подтверждена». Желания дороже лимита помечаются в списке участника, у организатора и у назначенного дарителя. [Документация поиска SerpApi](https://serpapi.com/organic-results)
-
-### Render, BotFather и Cron
-
-Создайте **Web Service** с **Root Directory** `apps/telegram-bot`, командой сборки `npm ci --include=dev && npm run build`, командой запуска `npm start` и Health Check Path `/healthz`. Сервис слушает `0.0.0.0` и предоставленный Render порт.
-
-| Переменная | Значение |
-| --- | --- |
-| `APP_URL` | Канонический HTTPS-адрес сайта |
-| `SUPABASE_URL` | URL того же API Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Серверный secret key или service_role JWT |
-| `TELEGRAM_BOT_TOKEN` | Токен Bot API из BotFather |
-| `TELEGRAM_WEBHOOK_SECRET` | Случайный секрет вебхука, 1–256 символов из `A-Z a-z 0-9 _ -` |
-| `TELEGRAM_QUEUE_SECRET` | Отдельный случайный секрет для запроса из Cron |
-
-Вызовите Telegram Bot API `setWebhook` с параметрами `url=https://<сервис>.onrender.com/webhook`, `secret_token=<TELEGRAM_WEBHOOK_SECRET>` и `allowed_updates=["message"]`. Убедитесь через `getWebhookInfo`, что URL зарегистрирован. Настройка Login Widget используется для входа, вебхук принимает команды бота.
-
-В Supabase Vault создайте секреты `taino_telegram_url` с базовым HTTPS-адресом Render и `taino_telegram_queue_secret` с тем же значением, что у `TELEGRAM_QUEUE_SECRET` в Render. Проверьте задание `taino-telegram-queue` в Supabase Cron. Каждую минуту оно проверяет очередь, просроченные события и необходимость очистки файлов. Telegram-подключение в аккаунте приложения завершается вручную через **Start** в боте.
-
-[Render Web Services](https://render.com/docs/web-services#port-binding) · [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook) · [Supabase Cron](https://supabase.com/docs/guides/cron)
-
-### Приёмка на публичном адресе
-
-Публичный URL добавляется после настройки и проверки стенда. На телефонах с 3–6 обычными аккаунтами откройте приглашения по коду, ссылке и QR с камеры, войдите через оба провайдера, проверьте возврат в приглашение и пройдите обмен до статуса получения. Проверьте привязку бота, сообщения и напоминание, в том числе при повторной доставке после холодного старта Render. Проверьте воспроизведение голосовой капсулы после разблокировки в тестовом проекте.
-
-Render Free засыпает после 15 минут без входящего трафика. Пробуждение может занять около минуты. Уведомления остаются в PostgreSQL и получают повторную попытку при временной ошибке. При низкой активности Supabase Free может приостановить проект. Для сдачи стенду требуется семь дней доступности. Для капсул требуется поддерживать базу и приватное хранилище до открытия и последующего просмотра. Vercel Hobby рассчитан на личное некоммерческое использование.
-
-[Render Free](https://render.com/docs/free#spinning-down-on-idle) · [Пауза Supabase Free](https://supabase.com/docs/guides/platform/free-project-pausing) · [Vercel Hobby](https://vercel.com/docs/plans/hobby)
-
-## Устройство проекта
-
-- `apps/web` содержит интерфейс, проверку сессии, алгоритм жеребьёвки, проверки файлов и серверные маршруты. На открытых экранах данные обновляются примерно каждые 2,5 секунды и при возвращении во вкладку.
-- `supabase/migrations` содержит схему, политики и транзакционные операции. Запуск обрабатывается под блокировкой группы. API проверяет допуск к конверту, чатам, капсулам и сюрпризу и исключает личные ответы из кэша.
-- `apps/telegram-bot` принимает /start и обрабатывает очередь. Задачи выдаются с временной блокировкой, которую можно подобрать после прерванной обработки. При сбое между отправкой Telegram и сохранением её результата возможна повторная доставка.
-- Голос сохраняется как моно PCM WAV 16 кГц. Запись ограничена 60 секундами. Для голоса и фотографий используется приватный Storage с лимитом 5 МиБ на файл. Доступ к чтению проходит проверку на сервере.
-- Текущий предел в интерфейсе и базе — 64 места. Многопользовательская локальная приёмка проверяет небольшую группу, тест алгоритма охватывает составы из 17 и 64 человек.
-- В `apps/web/public/art` лежат `santa.webp`, `envelope.webp` и `tree.webp`. Иллюстрации сгенерированы встроенным ImageGen на основе утверждённого макета. Запросы генерации описывали объёмного Санту справа на снежном синем фоне, а также наклонённый конверт с красной печатью и заснеженную ёлку со звездой без игрушек. Текст, кнопки и изменяемые игрушки рисует интерфейс.
-
-<details>
-<summary>Запросы к ImageGen</summary>
-
-`santa.webp`
-
-> Use case: stylized-concept. Produce one 3:2 landscape game environment illustration for the mobile web app Тайный Санта using the supplied approved screenshot solely as style reference. A seamless cobalt-and-royal-blue snowy night landscape fills the frame, falling white flakes, glowing chalet at left below center, snowy firs and plump sculpted snowbanks at the bottom. On the RIGHT HALF a huge irresistible 3D cartoon Santa with soft white sculpted beard, rosy cheeks, a traditional bright red hat and coat, big red mittens, one giving a thumbs up. Santa peers over the bottom snowbank and the right crop can cut his shoulder. Keep the upper left and middle-left blue and legible for separately rendered headline. High-end cozy vibrant 3D Christmas mobile game art. Crisp tactile materials, saturated royal blue, bright red and fresh snow. Image only, absolutely no text, interface, framing or borders.
-
-`envelope.webp` и `tree.webp`
-
-> Use case: stylized-concept. Create an image-only wide two-panel artwork atlas for the Тайный Санта winter mobile game site. The provided Тайный Санта screenshot is solely a visual style reference. Two clearly distinct equal-size halves, precisely split down the middle without line or separator. LEFT: a large sealed 3D off-white airmail envelope with red and blue stripes, decorated by one glossy red wax seal with raised white snowflake, tilted slightly, sitting above sculpted snowy drifts with firs and saturated royal blue sky. RIGHT: a large full-height rich green Christmas fir tree heavily covered with sculpted white and blue snow, lit with a single golden star on top, with no other ornaments, no garlands, no baubles, sitting among snowy drifts beneath royal blue sky. Each object perfectly centered in its own half and comfortably framed. Premium tactile cute cartoon 3D game illustrations with soft shadows, saturated colors and white snow flakes matching reference. No lettering, buttons, UI, banners, cards, screenshots, border, line, or numbers.
-
-</details>
+[Исходное техническое задание](./ТЗ_Приложение_для_обмена_подарками_2.md) · [Проектная документация](./Документация%20проекта%20Тайный%20Санта.md) · [Макет интерфейса](./design/taino-santo-winter-ui.png) · [Отчёт о безопасности](./SECURITY.md)
